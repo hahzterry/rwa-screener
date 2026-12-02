@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch spot/futures volume & OI data from Binance, OKX, Coinbase, Hyperliquid,
+"""Fetch spot/futures volume & OI data from Binance, OKX, Coinbase, Deribit, Hyperliquid,
 classify RWA (tokenized equity / commodity) instruments, and write data/data.json.
 
 Stdlib only (no pip installs needed) so it runs on any GitHub Actions runner as-is.
@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-UA = "Mozilla/5.0 (compatible; rwa-screener/1.0; +https://github.com/Badkido/rwa-screener)"
+UA = "Mozilla/5.0 (compatible; rwa-market-live/2.0; +https://github.com/hahzterry/rwa-screener)"
 TIMEOUT = 15
 MAX_RETRIES = 3
 
@@ -378,91 +378,393 @@ def fetch_okx():
 # ---------------------------------------------------------------------------
 # Coinbase
 # ---------------------------------------------------------------------------
-COMMODITY_SPOT_TOKENS_COINBASE = {"PAXG"}
-EQUITY_SPOT_TOKENS_COINBASE = set()  # Coinbase retail tokenized-equity spot not live yet
+
+COINBASE_API = "https://api.coinbase.com/api/v3/brokerage/market"
+
+COMMODITY_SPOT_TOKENS_COINBASE = {"PAXG", "XAUT"}
+EQUITY_SPOT_TOKENS_COINBASE = set()
+
+USD_QUOTE_CURRENCIES = {"USD", "USDC", "USDT"}
+
+
+def summarize_market(rows, futures=False):
+    """Normalize exchange statistics for the RWA Market Live dashboard."""
+
+    total = sum(r["volume_usd"] for r in rows)
+
+    equity = [
+        r for r in rows
+        if r.get("class") == "equity"
+    ]
+
+    commodity = [
+        r for r in rows
+        if r.get("class") == "commodity"
+    ]
+
+    equity_volume = sum(
+        r["volume_usd"] for r in equity
+    )
+
+    commodity_volume = sum(
+        r["volume_usd"] for r in commodity
+    )
+
+    result = {
+        "total_volume_usd": total,
+        "equity_volume_usd": equity_volume,
+        "commodity_volume_usd": commodity_volume,
+        "equity_pct": pct(equity_volume, total),
+        "commodity_pct": pct(commodity_volume, total),
+        "equity_ranking": top(equity, "volume_usd"),
+        "commodity_ranking": top(commodity, "volume_usd"),
+    }
+
+    if futures:
+        result["top100_oi"] = top(
+            rows, "oi_usd", 100
+        )
+
+        result.update(oi_stats(rows))
+
+    else:
+        result["top100"] = top(
+            rows, "volume_usd", 100
+        )
+
+    return result
 
 
 def fetch_coinbase():
-    products = http_json("https://api.coinbase.com/api/v3/brokerage/market/products")["products"]
-    intl = http_json("https://api.international.coinbase.com/api/v1/instruments")
+    """Collect Coinbase spot market statistics independently."""
 
-    def classify_spot(base):
-        if base in COMMODITY_SPOT_TOKENS_COINBASE:
-            return "commodity"
-        if base in EQUITY_SPOT_TOKENS_COINBASE:
-            return "equity"
-        return None
-
-    spot_rows = []
-    for p in products:
-        if p.get("product_type") != "SPOT" or p.get("status") != "online":
-            continue
-        if p.get("quote_currency_id") not in ("USD", "USDC", "USDT"):
-            continue
-        base = p.get("base_currency_id", "")
-        spot_rows.append(
-            {
-                "symbol": p["product_id"],
-                "base": base,
-                "volume_usd": f(p.get("approximate_quote_24h_volume")),
-                "price": f(p.get("price")),
-                "change_pct": f(p.get("price_percentage_change_24h")),
-                "class": classify_spot(base),
-            }
-        )
-
-    spot_total = sum(r["volume_usd"] for r in spot_rows)
-    spot_equity = [r for r in spot_rows if r["class"] == "equity"]
-    spot_commodity = [r for r in spot_rows if r["class"] == "commodity"]
-
-    fut_rows = []
-    for p in intl:
-        if p.get("type") != "PERP" or p.get("trading_state") != "TRADING":
-            continue
-        underlying = p.get("underlying_type")
-        cls = "commodity" if underlying == "COMMOD" else ("equity" if underlying not in ("SPOT", None) else None)
-        mark = f(p.get("quote", {}).get("mark_price"))
-        oi_qty = f(p.get("open_interest"))
-        change = f(p.get("quote", {}).get("mark_price")) - f(p.get("quote", {}).get("settlement_price"))
-        fut_rows.append(
-            {
-                "symbol": p["symbol"],
-                "base": p.get("base_asset_name", p["symbol"]),
-                "volume_usd": f(p.get("notional_24hr")),
-                "price": mark,
-                "change_pct": pct(change, f(p.get("quote", {}).get("settlement_price"))),
-                "class": cls,
-                "oi_usd": oi_qty * mark,
-            }
-        )
-
-    fut_total = sum(r["volume_usd"] for r in fut_rows)
-    fut_equity = [r for r in fut_rows if r["class"] == "equity"]
-    fut_commodity = [r for r in fut_rows if r["class"] == "commodity"]
-
-    return {
-        "spot": {
-            "total_volume_usd": spot_total,
-            "equity_volume_usd": sum(r["volume_usd"] for r in spot_equity),
-            "commodity_volume_usd": sum(r["volume_usd"] for r in spot_commodity),
-            "equity_pct": pct(sum(r["volume_usd"] for r in spot_equity), spot_total),
-            "commodity_pct": pct(sum(r["volume_usd"] for r in spot_commodity), spot_total),
-            "equity_ranking": top(spot_equity, "volume_usd"),
-            "commodity_ranking": top(spot_commodity, "volume_usd"),
-            "top100": top(spot_rows, "volume_usd", 100),
-        },
-        "futures": {
-            "total_volume_usd": fut_total,
-            "equity_volume_usd": sum(r["volume_usd"] for r in fut_equity),
-            "commodity_volume_usd": sum(r["volume_usd"] for r in fut_commodity),
-            "equity_pct": pct(sum(r["volume_usd"] for r in fut_equity), fut_total),
-            "commodity_pct": pct(sum(r["volume_usd"] for r in fut_commodity), fut_total),
-            "equity_ranking": top(fut_equity, "volume_usd"),
-            "commodity_ranking": top(fut_commodity, "volume_usd"),
-            "top100_oi": top(fut_rows, "oi_usd", 100),
-            **oi_stats(fut_rows),
-        },
+    result = {
+        "spot": None,
+        "futures": None,
     }
+
+    errors = []
+
+    try:
+        products_response = http_json(
+            f"{COINBASE_API}/products"
+        )
+
+        products = products_response.get("products", [])
+
+        if not products:
+            raise RuntimeError(
+                "Coinbase returned no market products."
+            )
+
+        spot_rows = []
+        seen = set()
+
+        for product in products:
+
+            if product.get("product_type") != "SPOT":
+                continue
+
+            if str(product.get("status", "")).lower() != "online":
+                continue
+
+            if product.get("trading_disabled"):
+                continue
+
+            if product.get("is_disabled"):
+                continue
+
+            if product.get("view_only"):
+                continue
+
+            quote = product.get("quote_currency_id", "")
+
+            if quote not in USD_QUOTE_CURRENCIES:
+                continue
+
+            symbol = product.get("product_id", "")
+            base = product.get("base_currency_id", "")
+
+            if not symbol or not base or symbol in seen:
+                continue
+
+            # Avoid counting unified USD/USDC books twice.
+            alias_to = product.get("alias_to", [])
+
+            if quote == "USDC" and any(
+                str(a).endswith("-USD") for a in alias_to
+            ):
+                continue
+
+            seen.add(symbol)
+
+            classification = None
+
+            if base in COMMODITY_SPOT_TOKENS_COINBASE:
+                classification = "commodity"
+
+            elif base in EQUITY_SPOT_TOKENS_COINBASE:
+                classification = "equity"
+
+            price = f(product.get("price"))
+
+            volume = f(
+                product.get("approximate_quote_24h_volume")
+            )
+
+            if product.get("approximate_quote_24h_volume") is None:
+                volume = f(product.get("volume_24h")) * price
+
+            spot_rows.append({
+                "symbol": symbol,
+                "base": base,
+                "volume_usd": volume,
+                "price": price,
+                "change_pct": f(
+                    product.get("price_percentage_change_24h")
+                ),
+                "class": classification,
+            })
+
+        if not spot_rows:
+            raise RuntimeError(
+                "No eligible Coinbase spot markets were found."
+            )
+
+        result["spot"] = summarize_market(spot_rows)
+
+        print(
+            f"[coinbase] Loaded {len(spot_rows)} spot markets.",
+            file=sys.stderr,
+        )
+
+    except Exception as exc:
+        errors.append(f"Spot market collection failed: {exc}")
+
+    # Legacy Coinbase International derivatives endpoint
+    # has been removed. Deribit is collected independently.
+
+    if errors:
+        result["_errors"] = errors
+
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Deribit
+# ---------------------------------------------------------------------------
+
+DERIBIT_API = "https://www.deribit.com/api/v2/public"
+
+
+def deribit_json(endpoint, query=""):
+    """Read and validate a Deribit JSON-RPC response."""
+
+    url = f"{DERIBIT_API}/{endpoint}"
+
+    if query:
+        url += f"?{query}"
+
+    response = http_json(url)
+
+    if response.get("error"):
+        raise RuntimeError(
+            f"Deribit API error: {response['error']}"
+        )
+
+    if "result" not in response:
+        raise RuntimeError(
+            f"Deribit returned no result for {endpoint}."
+        )
+
+    return response["result"]
+
+
+def deribit_classify(instrument):
+    """Use the exchange's asset classification metadata."""
+
+    underlying = str(
+        instrument.get("underlying_type", "")
+    ).lower()
+
+    if underlying in {"equity", "stock", "etf"}:
+        return "equity"
+
+    if underlying in {"commodity", "commodities", "commod"}:
+        return "commodity"
+
+    return None
+
+
+def fetch_deribit():
+    """Collect active USDC-settled linear perpetual futures."""
+
+    result = {
+        "spot": None,
+        "futures": None,
+    }
+
+    errors = []
+
+    try:
+        instruments = deribit_json(
+            "get_instruments",
+            "currency=any&kind=future&expired=false",
+        )
+
+        summaries = deribit_json(
+            "get_book_summary_by_currency",
+            "currency=USDC&kind=future",
+        )
+
+        instrument_map = {
+            item["instrument_name"]: item
+            for item in instruments
+            if item.get("instrument_name")
+        }
+
+        rows = []
+        seen = set()
+        missing_oi = 0
+        missing_volume = 0
+
+        for summary in summaries:
+
+            symbol = summary.get("instrument_name", "")
+
+            if not symbol or symbol in seen:
+                continue
+
+            instrument = instrument_map.get(symbol)
+
+            if not instrument:
+                continue
+
+            if not instrument.get("is_active"):
+                continue
+
+            if instrument.get("state") != "open":
+                continue
+
+            if instrument.get("settlement_currency") != "USDC":
+                continue
+
+            if instrument.get("settlement_period") != "perpetual":
+                continue
+
+            if instrument.get("instrument_type") != "linear":
+                continue
+
+            seen.add(symbol)
+
+            classification = deribit_classify(instrument)
+
+            mark_price = f(summary.get("mark_price"))
+            last_price = f(summary.get("last"), mark_price)
+
+            if last_price <= 0:
+                last_price = mark_price
+
+            oi_quantity = f(summary.get("open_interest"))
+
+            # Linear futures are treated as underlying units.
+            # Convert to estimated USD notional using mark price.
+            # USDC is approximated at USD 1.
+            oi_usd = oi_quantity * mark_price
+
+            if summary.get("open_interest") is None:
+                missing_oi += 1
+
+            if summary.get("volume_usd") is None:
+                missing_volume += 1
+
+            # Prefer the exchange's published USD trading volume.
+            volume_usd = f(
+                summary.get("volume_usd"),
+                f(summary.get("volume_notional")),
+            )
+
+            rows.append({
+                "symbol": symbol,
+                "base": instrument.get(
+                    "base_currency", symbol
+                ),
+                "volume_usd": volume_usd,
+                "price": last_price,
+                "change_pct": f(summary.get("price_change")),
+                "class": classification,
+                "oi_usd": oi_usd,
+                "open_interest_raw": oi_quantity,
+                "mark_price": mark_price,
+                "settlement_currency": "USDC",
+                "underlying_type": instrument.get(
+                    "underlying_type", ""
+                ),
+                "product_group": instrument.get(
+                    "product_group", ""
+                ),
+                "funding_rate": f(
+                    summary.get("current_funding")
+                ),
+                "funding_8h": f(
+                    summary.get("funding_8h")
+                ),
+            })
+
+        if not rows:
+            raise RuntimeError(
+                "No eligible Deribit perpetual futures found."
+            )
+
+        result["futures"] = summarize_market(
+            rows, futures=True
+        )
+
+        result["futures"]["oi_method"] = (
+            "Estimated linear base quantity multiplied by mark price"
+        )
+
+        result["futures"]["settlement_currency"] = "USDC"
+
+        equity_count = sum(
+            r["class"] == "equity" for r in rows
+        )
+
+        commodity_count = sum(
+            r["class"] == "commodity" for r in rows
+        )
+
+        print(
+            f"[deribit] Loaded {len(rows)} perpetual futures.",
+            file=sys.stderr,
+        )
+
+        print(
+            f"[deribit] Equities: {equity_count} | "
+            f"Commodities: {commodity_count}",
+            file=sys.stderr,
+        )
+
+        if missing_oi:
+            errors.append(
+                f"Open interest unavailable for {missing_oi} markets."
+            )
+
+        if missing_volume:
+            errors.append(
+                f"USD volume unavailable for {missing_volume} markets; "
+                "quote notional used where available."
+            )
+
+    except Exception as exc:
+        errors.append(
+            f"Futures market collection failed: {exc}"
+        )
+
+    if errors:
+        result["_errors"] = errors
+
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -589,6 +891,7 @@ FETCHERS = {
     "binance": fetch_binance,
     "okx": fetch_okx,
     "coinbase": fetch_coinbase,
+    "deribit": fetch_deribit,
     "hyperliquid": fetch_hyperliquid,
 }
 

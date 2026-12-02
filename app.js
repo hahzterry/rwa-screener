@@ -2,6 +2,7 @@ const EXCHANGE_LABELS = {
   binance: "Binance",
   okx: "OKX",
   coinbase: "Coinbase",
+  deribit: "Deribit",
   hyperliquid: "Hyperliquid",
 };
 
