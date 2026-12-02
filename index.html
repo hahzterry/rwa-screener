@@ -1,66 +1,602 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en-US">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>RWA Screener — Tokenized Equity / Commodity Dashboard</title>
-<link rel="stylesheet" href="style.css" />
+
+  <meta charset="utf-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+
+  <!-- PRIMARY SEO METADATA -->
+
+  <title>Live RWA Market | Tokenized Stocks, Commodities & Real World Assets</title>
+
+  <meta
+    name="description"
+    content="Track the global RWA market, tokenized stocks, commodities, trading volumes and exchange rankings across Binance, OKX, Coinbase and Hyperliquid. Market data refreshed every 20 minutes."
+  />
+
+  <meta
+    name="robots"
+    content="index, follow, max-image-preview:large"
+  />
+
+  <meta
+    name="author"
+    content="RWA Market Live"
+  />
+
+  <meta
+    name="application-name"
+    content="RWA Market Live"
+  />
+
+  <meta
+    name="theme-color"
+    content="#090e17"
+  />
+
+  <meta
+    name="apple-mobile-web-app-title"
+    content="RWA Market"
+  />
+
+  <link
+    rel="canonical"
+    href="https://rwamarket.live/"
+  />
+
+  <!-- OPEN GRAPH SOCIAL SHARING -->
+
+  <meta
+    property="og:type"
+    content="website"
+  />
+
+  <meta
+    property="og:site_name"
+    content="RWA Market Live"
+  />
+
+  <meta
+    property="og:title"
+    content="RWA Market Live — The Global Market for Tokenized Assets"
+  />
+
+  <meta
+    property="og:description"
+    content="Explore the global real world asset market. Track tokenized stocks, commodities, trading volumes and exchange activity across Binance, OKX, Coinbase and Hyperliquid."
+  />
+
+  <meta
+    property="og:url"
+    content="https://rwamarket.live/"
+  />
+
+  <meta
+    property="og:locale"
+    content="en_US"
+  />
+
+  <!-- X / TWITTER SOCIAL SHARING -->
+
+  <meta
+    name="twitter:card"
+    content="summary"
+  />
+
+  <meta
+    name="twitter:title"
+    content="Live RWA Market | Global Tokenized Asset Market Intelligence"
+  />
+
+  <meta
+    name="twitter:description"
+    content="Track tokenized stocks, commodities, real world assets, trading volumes and exchange activity. Discover the global market for tokenized assets at RWAMarket.live."
+  />
+
+  <!-- STRUCTURED DATA -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://rwamarket.live/#organization",
+        "name": "RWA Market Live",
+        "alternateName": "RWAMarket.live",
+        "url": "https://rwamarket.live/",
+        "description": "An independent market intelligence platform focused on tokenized stocks, commodities and real world assets."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://rwamarket.live/#website",
+        "name": "RWA Market Live",
+        "alternateName": [
+          "RWAMarket.live",
+          "Live RWA Market",
+          "RWA Market"
+        ],
+        "url": "https://rwamarket.live/",
+        "description": "The global market dashboard for tokenized stocks, commodities and real world assets.",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://rwamarket.live/#organization"
+        }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://rwamarket.live/#application",
+        "name": "RWA Market Live",
+        "alternateName": "Real World Asset Market Screener",
+        "url": "https://rwamarket.live/",
+        "description": "A global market analytics dashboard for tracking tokenized equities, commodities, real world assets, trading volumes and exchange activity.",
+        "applicationCategory": "FinanceApplication",
+        "applicationSubCategory": "Financial Market Analytics",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://rwamarket.live/#organization"
+        },
+        "featureList": [
+          "Tokenized stock market tracking",
+          "Tokenized commodity market tracking",
+          "Real world asset market analytics",
+          "RWA market screener",
+          "Exchange trading volume comparisons",
+          "Spot market analytics",
+          "Derivatives market analytics",
+          "Equity and commodity classifications",
+          "Binance market data",
+          "OKX market data",
+          "Coinbase market data",
+          "Hyperliquid market data",
+          "Scheduled market data updates every 20 minutes"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- STYLESHEET -->
+
+  <link
+    rel="stylesheet"
+    href="style.css"
+  />
+
 </head>
+
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <h1>RWA Screener</h1>
-      <p class="sub">代币化股票 / 大宗商品 交易数据 — Binance · OKX · Coinbase · Hyperliquid</p>
-    </div>
-    <div class="meta">
-      <span id="updated-at" class="updated">加载中…</span>
-      <span id="errors-badge" class="errors-badge" hidden></span>
-    </div>
-  </div>
-  <nav class="tabs" id="exchange-tabs">
-    <button class="tab active" data-ex="all">全部交易所</button>
-    <button class="tab" data-ex="binance">Binance</button>
-    <button class="tab" data-ex="okx">OKX</button>
-    <button class="tab" data-ex="coinbase">Coinbase</button>
-    <button class="tab" data-ex="hyperliquid">Hyperliquid</button>
-  </nav>
-</header>
 
-<main id="app">
-  <p class="loading">正在加载数据…</p>
-</main>
+  <!-- HEADER -->
 
-<footer class="page-footer">
-  <p>
-    数据每 20 分钟通过 GitHub Actions 从各交易所公开 API 抓取一次；现货/合约成交量按 USDT 计价对折算，
-    仅统计 USDⓈ-M / USDT 结算合约。equity / commodity 分类：Binance 与 OKX 使用交易所官方字段
-    (underlyingType / instCategory)；Coinbase 使用 International Exchange 的 underlying_type 字段；
-    Hyperliquid 无官方分类，按关键词规则人工归类 HIP-3 市场。
-    Binance 合约 API 对 GitHub Actions 服务器返回 451(地域限制)，公开页面无法自动获取；
-    "刷新合约数据(本机)"按钮通过本机后台服务直连 Binance，仅在运行该服务的电脑上可用，
-    详见 <a href="https://github.com/Badkido/rwa-screener#binance-合约本机刷新" target="_blank" rel="noopener">README</a>。
-    源码见 <a href="https://github.com/Badkido/rwa-screener" target="_blank" rel="noopener">GitHub</a>。
-  </p>
-</footer>
+  <header class="topbar">
 
-<template id="tpl-stat-tile">
-  <div class="stat-tile">
-    <div class="stat-label"></div>
-    <div class="stat-value"></div>
-    <div class="stat-meter">
-      <div class="meter-track">
-        <div class="meter-seg meter-equity"></div>
-        <div class="meter-seg meter-commodity"></div>
+    <div class="topbar-inner">
+
+      <div class="brand">
+
+        <h1>RWA Market Live</h1>
+
+        <p class="sub">
+          The Global Market for Tokenized Assets
+          — Binance · OKX · Coinbase · Hyperliquid
+        </p>
+
       </div>
-      <div class="meter-legend">
-        <span class="legend-item"><i class="dot dot-equity"></i>Equity <b class="v-equity"></b></span>
-        <span class="legend-item"><i class="dot dot-commodity"></i>Commodity <b class="v-commodity"></b></span>
-      </div>
-    </div>
-  </div>
-</template>
 
-<script src="app.js"></script>
+      <div class="meta">
+
+        <span
+          id="updated-at"
+          class="updated"
+          aria-live="polite"
+        >
+          Loading market data…
+        </span>
+
+        <span
+          id="errors-badge"
+          class="errors-badge"
+          aria-live="polite"
+          hidden
+        ></span>
+
+      </div>
+
+    </div>
+
+    <!-- EXCHANGE NAVIGATION -->
+
+    <nav
+      class="tabs"
+      id="exchange-tabs"
+      aria-label="Filter real world asset market data by exchange"
+    >
+
+      <button
+        class="tab active"
+        data-ex="all"
+        type="button"
+      >
+        All Exchanges
+      </button>
+
+      <button
+        class="tab"
+        data-ex="binance"
+        type="button"
+      >
+        Binance
+      </button>
+
+      <button
+        class="tab"
+        data-ex="okx"
+        type="button"
+      >
+        OKX
+      </button>
+
+      <button
+        class="tab"
+        data-ex="coinbase"
+        type="button"
+      >
+        Coinbase
+      </button>
+
+      <button
+        class="tab"
+        data-ex="hyperliquid"
+        type="button"
+      >
+        Hyperliquid
+      </button>
+
+    </nav>
+
+  </header>
+
+  <!-- GLOBAL RWA MARKET DASHBOARD -->
+
+  <main id="app">
+
+    <p
+      class="loading"
+      role="status"
+    >
+      Loading global real world asset market data…
+    </p>
+
+  </main>
+
+  <!-- JAVASCRIPT REQUIREMENT -->
+
+  <noscript>
+
+    <p>
+
+      RWA Market Live requires JavaScript to display
+      tokenized stock market data, commodity market data,
+      trading volumes and exchange analytics.
+
+      Please enable JavaScript in your browser to access
+      the global RWA market dashboard.
+
+    </p>
+
+  </noscript>
+
+  <!-- FOOTER -->
+
+  <footer class="page-footer">
+
+    <!-- ABOUT RWA MARKET LIVE -->
+
+    <h2>About RWA Market Live</h2>
+
+    <p>
+
+      <a href="https://rwamarket.live/">
+        RWAMarket.live
+      </a>
+
+      is an independent financial market intelligence
+      platform dedicated to real world assets (RWAs),
+      tokenized stocks, tokenized commodities and
+      blockchain-based financial markets.
+
+      Our RWA market screener provides a centralized
+      dashboard for discovering and comparing tokenized
+      asset trading activity across leading cryptocurrency
+      exchanges, including Binance, OKX, Coinbase
+      and Hyperliquid.
+
+    </p>
+
+    <!-- TOKENIZED STOCK MARKET -->
+
+    <h2>Tokenized Stocks and Equity Markets</h2>
+
+    <p>
+
+      Explore tokenized equity markets and monitor
+      trading activity for financial instruments linked
+      to publicly traded companies.
+
+      RWA Market Live helps market participants compare
+      exchange activity, spot trading volumes and
+      supported equity-linked derivatives markets
+      from a single dashboard.
+
+    </p>
+
+    <!-- TOKENIZED COMMODITY MARKET -->
+
+    <h2>Tokenized Commodities and Real World Assets</h2>
+
+    <p>
+
+      Discover commodity-linked digital assets and
+      blockchain-based financial instruments.
+
+      Compare supported tokenized commodity markets,
+      trading volumes and exchange activity across
+      participating cryptocurrency exchanges.
+
+      Our market dashboard helps users understand
+      how traditional financial markets are becoming
+      increasingly connected to blockchain technology
+      and digital asset infrastructure.
+
+    </p>
+
+    <!-- EXCHANGE MARKET INTELLIGENCE -->
+
+    <h2>Global RWA Exchange Market Intelligence</h2>
+
+    <p>
+
+      RWA Market Live brings together market data
+      from multiple cryptocurrency exchanges to
+      provide a consolidated view of supported
+      real world asset markets.
+
+      Monitor tokenized asset trading activity across
+      Binance, OKX, Coinbase and Hyperliquid without
+      navigating between multiple exchange dashboards.
+
+    </p>
+
+    <!-- MARKET DATA METHODOLOGY -->
+
+    <h2>Market Data and Methodology</h2>
+
+    <p>
+
+      Market data is scheduled to be collected every
+      20 minutes through GitHub Actions using publicly
+      available exchange APIs.
+
+      Spot and derivatives trading volumes are converted
+      into USDT-equivalent values using USDT-denominated
+      trading pairs.
+
+      Derivatives statistics include only USDⓈ-M and
+      USDT-settled contracts.
+
+      Equity and commodity classifications are based
+      on official exchange data where available.
+
+      Binance and OKX use their official classification
+      fields, including underlyingType and instCategory.
+
+      Coinbase uses the underlying_type field provided
+      by Coinbase International Exchange.
+
+      Hyperliquid does not currently provide an official
+      classification for these assets, so HIP-3 markets
+      are manually categorized using keyword-based rules.
+
+    </p>
+
+    <!-- DATA AVAILABILITY -->
+
+    <h2>Market Data Availability</h2>
+
+    <p>
+
+      The Binance derivatives API returns HTTP 451
+      responses to GitHub Actions servers due to
+      geographic restrictions.
+
+      As a result, Binance derivatives data cannot
+      automatically be retrieved by the public dashboard
+      through GitHub Actions.
+
+      The "Refresh Derivatives Data (Local)" button
+      connects directly to Binance through a locally
+      running backend service.
+
+      This feature is available only on computers
+      running the required local backend service.
+
+      For additional technical information, see the
+
+      <a
+        href="https://github.com/Badkido/rwa-screener#binance-合约本机刷新"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        original project documentation
+      </a>.
+
+      The original source code is available on
+
+      <a
+        href="https://github.com/Badkido/rwa-screener"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>.
+
+    </p>
+
+    <!-- MARKET DATA DISCLAIMER -->
+
+    <h2>Market Data Disclaimer</h2>
+
+    <p>
+
+      RWA Market Live provides periodically updated
+      financial market information for informational
+      and educational purposes.
+
+      Market data is scheduled to refresh every
+      20 minutes and should not be interpreted as
+      real-time streaming market data.
+
+      Data may be delayed, incomplete, unavailable
+      or inaccurate due to exchange API restrictions,
+      network interruptions or other technical limitations.
+
+      Tokenized assets, synthetic instruments and
+      derivatives may differ significantly from direct
+      ownership of their underlying stocks, commodities
+      or other real world assets.
+
+    </p>
+
+    <!-- FINANCIAL DISCLAIMER -->
+
+    <h2>Financial Disclaimer</h2>
+
+    <p>
+
+      RWA Market Live is an independent informational
+      market analytics platform.
+
+      RWA Market Live is not a cryptocurrency exchange,
+      securities broker, financial advisor or investment
+      management service.
+
+      Information provided on this website does not
+      constitute financial, investment, legal, tax
+      or trading advice.
+
+      Trading digital assets, tokenized securities,
+      commodities and derivatives involves financial risk,
+      including the potential loss of invested capital.
+
+      Always conduct your own research and consult
+      qualified financial professionals before making
+      investment or trading decisions.
+
+    </p>
+
+    <!-- EXCHANGE AFFILIATION DISCLAIMER -->
+
+    <p>
+
+      RWA Market Live is an independent platform and
+      is not affiliated with, endorsed by or operated
+      by Binance, OKX, Coinbase or Hyperliquid.
+
+      All exchange names, trademarks and logos belong
+      to their respective owners.
+
+    </p>
+
+    <!-- BRAND FOOTER -->
+
+    <p>
+
+      <strong>RWA Market Live</strong>
+
+      — The Global Market for Tokenized Assets.
+
+    </p>
+
+    <p>
+
+      The World Is Being Tokenized.
+
+    </p>
+
+    <p>
+
+      <a href="https://rwamarket.live/">
+        RWAMarket.live
+      </a>
+
+      · Global Real World Asset Market Intelligence
+
+    </p>
+
+  </footer>
+
+  <!-- MARKET STATISTICS TILE TEMPLATE -->
+
+  <template id="tpl-stat-tile">
+
+    <div class="stat-tile">
+
+      <div class="stat-label"></div>
+
+      <div class="stat-value"></div>
+
+      <div class="stat-meter">
+
+        <div class="meter-track">
+
+          <div class="meter-seg meter-equity"></div>
+
+          <div class="meter-seg meter-commodity"></div>
+
+        </div>
+
+        <div class="meter-legend">
+
+          <span class="legend-item">
+
+            <i class="dot dot-equity"></i>
+
+            Equity
+
+            <b class="v-equity"></b>
+
+          </span>
+
+          <span class="legend-item">
+
+            <i class="dot dot-commodity"></i>
+
+            Commodity
+
+            <b class="v-commodity"></b>
+
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </template>
+
+  <!-- MARKET DASHBOARD JAVASCRIPT -->
+
+  <script src="app.js"></script>
+
 </body>
+
 </html>
