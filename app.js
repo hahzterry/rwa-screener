@@ -1,3 +1,4 @@
+const escapeMarketText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EXCHANGE_LABELS = {
   binance: "Binance",
   okx: "OKX",
@@ -237,6 +238,9 @@ async function load() {
   }
 
   render();
+  window.RWAOverview?.mount(DATA, HISTORY);
+  window.RWAMarketIntelligence?.mount(DATA);
+  window.RWAInstitutional?.mount(DATA, HISTORY);
 }
 
 // ---------------------------------------------------------------------------
@@ -375,7 +379,7 @@ function rankingTable(rows, opts = {}) {
       </td>
 
       <td>
-        ${r.symbol}
+        ${escapeMarketText(r.symbol)}
       </td>
 
       ${
@@ -1707,7 +1711,7 @@ document
 load().catch((err) => {
   document.getElementById("app").innerHTML = `
     <div class="empty-note">
-      Failed to load market data: ${err.message}
+      Failed to load market data: ${escapeMarketText(err.message)}
     </div>
   `;
 
@@ -1716,3 +1720,6 @@ load().catch((err) => {
     err
   );
 });
+
+// Refresh snapshots while the page is visible; no live-stream claim.
+setInterval(async () => { if (document.hidden || !DATA) return; try { const r = await fetch("data/data.json", {cache:"no-store"}); if (!r.ok) return; const next = await r.json(); if (next.generated_at !== DATA.generated_at) await load(); } catch (e) { console.warn("Snapshot refresh failed", e); } }, 120000);

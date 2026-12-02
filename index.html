@@ -16,7 +16,7 @@
 
   <meta
     name="description"
-    content="Track the global RWA market, tokenized stocks, commodities, trading volumes and exchange rankings across Binance, OKX, Coinbase and Hyperliquid. Market data refreshed every 20 minutes."
+    content="Track the global RWA market, tokenized stocks, commodities, trading volumes and exchange rankings across Binance, OKX, Coinbase, Deribit and Hyperliquid. Market data refreshed every 20 minutes."
   />
 
   <meta
@@ -26,17 +26,17 @@
 
   <meta
     name="author"
-    content="RWA Market Live"
+    content="rwamarket.live"
   />
 
   <meta
     name="application-name"
-    content="RWA Market Live"
+    content="rwamarket.live"
   />
 
   <meta
     name="theme-color"
-    content="#090e17"
+    content="#090E1A"
   />
 
   <meta
@@ -58,17 +58,17 @@
 
   <meta
     property="og:site_name"
-    content="RWA Market Live"
+    content="rwamarket.live"
   />
 
   <meta
     property="og:title"
-    content="RWA Market Live — The Global Market for Tokenized Assets"
+    content="rwamarket.live — The Global Market for Tokenized Assets"
   />
 
   <meta
     property="og:description"
-    content="Explore the global real world asset market. Track tokenized stocks, commodities, trading volumes and exchange activity across Binance, OKX, Coinbase and Hyperliquid."
+    content="Explore the global real world asset market. Track tokenized stocks, commodities, trading volumes and exchange activity across Binance, OKX, Coinbase, Deribit and Hyperliquid."
   />
 
   <meta
@@ -95,7 +95,7 @@
 
   <meta
     name="twitter:description"
-    content="Track tokenized stocks, commodities, real world assets, trading volumes and exchange activity. Discover the global market for tokenized assets at RWAMarket.live."
+    content="Track tokenized stocks, commodities, real world assets, trading volumes and exchange activity. Discover the global market for tokenized assets at rwamarket.live."
   />
 
   <!-- STRUCTURED DATA -->
@@ -107,17 +107,17 @@
       {
         "@type": "Organization",
         "@id": "https://rwamarket.live/#organization",
-        "name": "RWA Market Live",
-        "alternateName": "RWAMarket.live",
+        "name": "rwamarket.live",
+        "alternateName": "rwamarket.live",
         "url": "https://rwamarket.live/",
         "description": "An independent market intelligence platform focused on tokenized stocks, commodities and real world assets."
       },
       {
         "@type": "WebSite",
         "@id": "https://rwamarket.live/#website",
-        "name": "RWA Market Live",
+        "name": "rwamarket.live",
         "alternateName": [
-          "RWAMarket.live",
+          "rwamarket.live",
           "Live RWA Market",
           "RWA Market"
         ],
@@ -131,7 +131,7 @@
       {
         "@type": "WebApplication",
         "@id": "https://rwamarket.live/#application",
-        "name": "RWA Market Live",
+        "name": "rwamarket.live",
         "alternateName": "Real World Asset Market Screener",
         "url": "https://rwamarket.live/",
         "description": "A global market analytics dashboard for tracking tokenized equities, commodities, real world assets, trading volumes and exchange activity.",
@@ -167,7 +167,7 @@
 
   <link
     rel="stylesheet"
-    href="style.css"
+    href="style.css?v=enterprise1"
   />
 
 </head>
@@ -182,15 +182,13 @@
 
       <div class="brand">
 
-        <h1>RWA Market Live</h1>
+        <h1>rwamarket<span class="brand-live">.live</span></h1>
 
-        <p class="sub">
-          The Global Market for Tokenized Assets
-          — Binance · OKX · Coinbase · Deribit · Hyperliquid
-        </p>
+
 
       </div>
 
+      <nav class="global-nav" aria-label="Main navigation"><a href="#intelligence">Markets</a><a href="#institutional">Research</a><a href="#learn-rwa">Learn</a></nav><button id="theme-switch" class="theme-switch" type="button" aria-label="Switch color theme">◐</button><a class="register-cta" href="https://forms.gle/tkqi9GsWAtDDkw738">Register your assets <span aria-hidden="true">↗</span></a>
       <div class="meta">
 
         <span
@@ -225,7 +223,7 @@
         data-ex="all"
         type="button"
       >
-        All Exchanges
+        All exchanges
       </button>
 
       <button
@@ -266,7 +264,23 @@
   </header>
 
   <!-- GLOBAL RWA MARKET DASHBOARD -->
-
+  <div class="overview-shell">
+  <section class="market-hero" aria-labelledby="hero-title">
+    <div class="hero-kicker">GLOBAL MARKET INTELLIGENCE <span> / </span> OVERVIEW</div>
+    <h2 id="hero-title">The world of real assets.</h2>
+    <p>Discover, track and understand tokenized markets across the world's leading trading venues.</p>
+  </section>
+  <section id="market-overview" aria-label="Market overview" class="overview-grid" aria-live="polite">
+    <article class="overview-main"><div class="eyebrow">MARKET ACTIVITY / 24H</div><div class="metric-label">Classified RWA trading volume</div><strong id="overview-rwa">—</strong><div id="overview-chart" class="overview-chart"></div><div class="chart-caption" id="overview-chart-caption">Loading historical snapshots…</div></article>
+    <article class="overview-coverage"><div class="eyebrow">GLOBAL COVERAGE</div><strong id="overview-venues">—</strong><p>Trading venues with available data</p><div id="overview-exchanges" class="venue-list"></div><div class="coverage-note">Scheduled 20-minute snapshots · not streaming quotes</div></article>
+    <article class="overview-stat"><div class="metric-label">Total tracked spot volume</div><strong id="overview-spot">—</strong><small>Includes crypto and RWA markets</small></article>
+    <article class="overview-stat"><div class="metric-label">Total tracked derivatives volume</div><strong id="overview-futures">—</strong><small>Includes crypto and RWA markets</small></article>
+  </section>
+  <div class="discovery-heading"><h2>Explore markets</h2><a href="#intelligence">View all instruments ↗</a></div>
+  <nav class="market-categories" aria-label="Asset categories"><a href="#intelligence" data-category="equity"><span>📈</span><div><strong>Equities</strong><small>Stock-linked instruments</small></div><b>↗</b></a><a href="#intelligence" data-category="commodity"><span>🪙</span><div><strong>Commodities</strong><small>Gold, energy and more</small></div><b>↗</b></a><a href="#intelligence" data-market="futures"><span>⚡</span><div><strong>Derivatives</strong><small>Perpetual contracts</small></div><b>↗</b></a></nav>
+  </div>
+  <section id="intelligence" aria-label="Market research terminal"></section>
+  <section id="institutional" aria-label="Institutional research workspace"></section>
   <main id="app">
 
     <p
@@ -278,13 +292,15 @@
 
   </main>
 
+  <section id="learn-rwa" class="learn-rwa"><details><summary>🎓 New to real world assets? Start here</summary><p><strong>Tokenized assets:</strong> digital tokens representing rights or exposure to real-world assets. <strong>Spot:</strong> buying or selling an instrument directly. <strong>Futures:</strong> contracts tracking prices, not ownership of the underlying asset. <strong>Open interest:</strong> outstanding contracts, often expressed in dollars. Market snapshots are not live quotes or investment advice.</p></details></section>
+
   <!-- JAVASCRIPT REQUIREMENT -->
 
   <noscript>
 
     <p>
 
-      RWA Market Live requires JavaScript to display
+      rwamarket.live requires JavaScript to display
       tokenized stock market data, commodity market data,
       trading volumes and exchange analytics.
 
@@ -301,12 +317,12 @@
 
     <!-- ABOUT RWA MARKET LIVE -->
 
-    <h2>About RWA Market Live</h2>
+    <h2>About rwamarket.live</h2>
 
     <p>
 
       <a href="https://rwamarket.live/">
-        RWAMarket.live
+        rwamarket.live
       </a>
 
       is an independent financial market intelligence
@@ -332,7 +348,7 @@
       trading activity for financial instruments linked
       to publicly traded companies.
 
-      RWA Market Live helps market participants compare
+      rwamarket.live helps market participants compare
       exchange activity, spot trading volumes and
       supported equity-linked derivatives markets
       from a single dashboard.
@@ -365,13 +381,13 @@
 
     <p>
 
-      RWA Market Live brings together market data
+      rwamarket.live brings together market data
       from multiple cryptocurrency exchanges to
       provide a consolidated view of supported
       real world asset markets.
 
       Monitor tokenized asset trading activity across
-      Binance, OKX, Coinbase and Hyperliquid without
+      Binance, OKX, Coinbase, Deribit and Hyperliquid without
       navigating between multiple exchange dashboards.
 
     </p>
@@ -390,8 +406,7 @@
       into USDT-equivalent values using USDT-denominated
       trading pairs.
 
-      Derivatives statistics include only USDⓈ-M and
-      USDT-settled contracts.
+      Derivatives coverage includes supported USDT and USDC linear perpetuals. Stablecoin values are approximated at one US dollar.
 
       Equity and commodity classifications are based
       on official exchange data where available.
@@ -399,8 +414,7 @@
       Binance and OKX use their official classification
       fields, including underlyingType and instCategory.
 
-      Coinbase uses the underlying_type field provided
-      by Coinbase International Exchange.
+      Coinbase covers spot markets; Deribit covers USDC-settled linear perpetuals using underlying_type metadata. Deribit open interest is estimated.
 
       Hyperliquid does not currently provide an official
       classification for these assets, so HIP-3 markets
@@ -457,7 +471,7 @@
 
     <p>
 
-      RWA Market Live provides periodically updated
+      rwamarket.live provides periodically updated
       financial market information for informational
       and educational purposes.
 
@@ -482,10 +496,10 @@
 
     <p>
 
-      RWA Market Live is an independent informational
+      rwamarket.live is an independent informational
       market analytics platform.
 
-      RWA Market Live is not a cryptocurrency exchange,
+      rwamarket.live is not a cryptocurrency exchange,
       securities broker, financial advisor or investment
       management service.
 
@@ -507,7 +521,7 @@
 
     <p>
 
-      RWA Market Live is an independent platform and
+      rwamarket.live is an independent platform and
       is not affiliated with, endorsed by or operated
       by Binance, OKX, Coinbase or Hyperliquid.
 
@@ -520,7 +534,7 @@
 
     <p>
 
-      <strong>RWA Market Live</strong>
+      <strong>rwamarket.live</strong>
 
       — The Global Market for Tokenized Assets.
 
@@ -535,7 +549,7 @@
     <p>
 
       <a href="https://rwamarket.live/">
-        RWAMarket.live
+        rwamarket.live
       </a>
 
       · Global Real World Asset Market Intelligence
@@ -596,7 +610,10 @@
 
   <!-- MARKET DASHBOARD JAVASCRIPT -->
 
-  <script src="app.js?v=4"></script>
+  <script src="overview.js?v=1"></script>
+  <script src="intelligence.js?v=3"></script>
+  <script src="institutional.js?v=3"></script>
+  <script src="app.js?v=7"></script>
 
 </body>
 
